@@ -1060,7 +1060,7 @@ void test_frame_gap_schedule()
   core.close();
 }
 
-// Set in shared memory by a forked child once its quick stop went out
+// Set in shared memory by the mock send() of a forked child as its quick stop goes out
 std::atomic<int>* g_child_saw_quick_stop = nullptr;
 
 // Forks a child that runs a hand and then calls end
@@ -1082,6 +1082,9 @@ pid_t start_child(Prepare&& prepare, End&& end)
   prepare();
   mock::set_mode(mock::Mode::FramesNoQuickStop);
 
+  // Recorded where the frame goes out, so the end cannot outrun the record
+  mock::set_quick_stop_flag(g_child_saw_quick_stop);
+
   // Never destroyed, the end is abrupt
   auto* manager = new HandManager;
   Hand hand = manager->create(make_config());
@@ -1091,12 +1094,6 @@ pid_t start_child(Prepare&& prepare, End&& end)
   } catch (...) {
     _exit(90);
   }
-  std::thread([] {
-    while (true) {
-      if (mock::quick_stop_sent()) g_child_saw_quick_stop->store(1);
-      std::this_thread::sleep_for(std::chrono::milliseconds(1));
-    }
-  }).detach();
   end();
   std::this_thread::sleep_for(std::chrono::seconds(2));
   _exit(91);

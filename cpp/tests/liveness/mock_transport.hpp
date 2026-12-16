@@ -2,6 +2,7 @@
 
 // Controls of the fake canfd::Transport in mock_transport.cpp
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -27,6 +28,10 @@ void set_drives_enable(bool enable) noexcept;
 
 // Whether a quick stop control word went out since the last set_mode()
 bool quick_stop_sent() noexcept;
+
+// A flag send() sets to 1 with the quick stop, for a forked child to leave the record in shared
+// memory as the frame goes out. nullptr after set_mode()
+void set_quick_stop_flag(std::atomic<int>* flag) noexcept;
 
 // State frames sent, bit i is canfd::StateFrame i, all after set_mode()
 void set_frames(unsigned mask) noexcept;

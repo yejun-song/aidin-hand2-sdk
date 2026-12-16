@@ -27,6 +27,9 @@ std::atomic<int> g_mode{static_cast<int>(Mode::FramesNoQuickStop)};
 // Set by send() when a control word frame carries a quick stop in its first slot
 std::atomic<bool> g_quick_stop_sent{false};
 
+// Set to 1 beside g_quick_stop_sent, pointing into shared memory while a forked child runs
+std::atomic<std::atomic<int>*> g_quick_stop_flag{nullptr};
+
 // FramesNoQuickStop status word: Operation Enabled, quick stop never confirmed
 constexpr std::uint16_t kAliveStatusWord = 0x0027;  // == kOperationEnabledBits | kQuickStopActive
 
@@ -154,6 +157,7 @@ void set_mode(Mode mode) noexcept
   g_mode.store(static_cast<int>(mode), std::memory_order_relaxed);
   g_next_frame.store(0, std::memory_order_relaxed);
   g_quick_stop_sent.store(false, std::memory_order_relaxed);
+  g_quick_stop_flag.store(nullptr, std::memory_order_relaxed);
   g_frames.store(0x0FFF, std::memory_order_relaxed);
   g_silent_actuators.store(0, std::memory_order_relaxed);
   g_error_actuators.store(0, std::memory_order_relaxed);
@@ -238,6 +242,11 @@ void set_drives_enable(bool enable) noexcept
 bool quick_stop_sent() noexcept
 {
   return g_quick_stop_sent.load(std::memory_order_relaxed);
+}
+
+void set_quick_stop_flag(std::atomic<int>* flag) noexcept
+{
+  g_quick_stop_flag.store(flag, std::memory_order_relaxed);
 }
 
 }  // namespace aidin_hand2::mock
@@ -345,6 +354,7 @@ bool Transport::send(const canfd_frame& frame)
   const bool control_word = frame.can_id == 0x213u || frame.can_id == 0x113u;
   if (control_word && frame.data[0] == 0x02 && frame.data[1] == 0x00) {
     mock::g_quick_stop_sent.store(true, std::memory_order_relaxed);
+    if (std::atomic<int>* flag = mock::g_quick_stop_flag.load(std::memory_order_relaxed)) flag->store(1);
   }
   if (frame.can_id == 0x211u) {
     for (std::size_t i = 0; i < kActuatorCount; ++i) {
