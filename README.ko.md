@@ -36,7 +36,7 @@
 | Build system | CMake ≥ 3.16 |
 | CAN interface | USB to CAN FD adapter ([SocketCAN](https://docs.kernel.org/networking/can.html)), nominal 1 Mbit/s, data phase 5 Mbit/s |
 | Python bindings (예정) | Python ≥ 3.10, numpy |
-| ROS 2 wrapper (선택) | Humble |
+| ROS 2 wrapper (선택) | [Humble](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main) / [Jazzy](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/jazzy) |
 
 로봇 핸드를 제어하는 컴퓨터에는 실시간 권한 설정(`sudo scripts/setup_realtime.sh`)이 필수이고, PREEMPT_RT 커널은 권장합니다. 커스텀·RT 패치 커널(예: Jetson)은 CAN 드라이버가 빠져 있을 수 있어 직접 설정해야 합니다.
 

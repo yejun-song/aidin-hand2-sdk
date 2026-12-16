@@ -36,7 +36,7 @@ The configuration below is verified for building and running the SDK.
 | Build system | CMake ≥ 3.16 |
 | CAN interface | USB to CAN FD adapter ([SocketCAN](https://docs.kernel.org/networking/can.html)), 1 Mbit/s nominal, 5 Mbit/s data phase |
 | Python bindings (planned) | Python ≥ 3.10, numpy |
-| ROS 2 wrapper (optional) | Humble |
+| ROS 2 wrapper (optional) | [Humble](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/main) / [Jazzy](https://github.com/aidinrobotics/aidin-hand2-ros2/tree/jazzy) |
 
 The real-time permission (`sudo scripts/setup_realtime.sh`) is required on a computer that controls the robot hand, and a PREEMPT_RT kernel is recommended. Custom or RT-patched kernels (e.g. Jetson) may ship without the CAN driver. Enable it yourself.
 
